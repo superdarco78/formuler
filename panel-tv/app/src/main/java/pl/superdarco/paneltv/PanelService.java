@@ -42,7 +42,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class PanelService extends Service {
     static final int PORT = 7980;
-    static final String WERSJA = "1.1";
+    static final String WERSJA = "1.2";
 
     private WindowManager wm;
     private Handler ui;
@@ -144,6 +144,9 @@ public class PanelService extends Service {
         String grav = b.optString("gravity", "top_right");
         // v1.1: "focus": false = samo powiadomienie (pilot dalej steruje MOL/Kodi), "duration": sekundy do samozamkniecia
         boolean fokus = b.optBoolean("focus", true);
+        // v1.2: "back": "strona" = WSTECZ nie zamyka okienka, tylko trafia do strony (window.panelWstecz()),
+        //       a glosniej/ciszej trafiaja do strony (window.panelGlosnosc(+1/-1)) zamiast zmieniac glosnosc
+        wsteczStrona = "strona".equals(b.optString("back", "zamknij"));
         int flagi = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
         if (!fokus) flagi |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(szer, wys,
@@ -183,6 +186,7 @@ public class PanelService extends Service {
     }
 
     private final Runnable samoZamkniecie = this::zamknij;
+    private boolean wsteczStrona = false;
 
     private void zamknij() {
         if (web != null && widoczne) {
@@ -200,13 +204,24 @@ public class PanelService extends Service {
         @JavascriptInterface public String version() { return WERSJA; }
     }
 
-    /** WebView, w ktorym WSTECZ zamyka okienko, a reszta klawiszy idzie do strony. */
+    /** WebView: WSTECZ zamyka okienko (albo trafia do strony przy "back":"strona"), reszta klawiszy idzie do strony. */
     class PanelWeb extends WebView {
         PanelWeb(Context c) { super(c); }
         @Override
         public boolean dispatchKeyEvent(KeyEvent e) {
-            if (e.getKeyCode() == KeyEvent.KEYCODE_BACK || e.getKeyCode() == KeyEvent.KEYCODE_ESCAPE) {
-                if (e.getAction() == KeyEvent.ACTION_UP) zamknij();
+            int kod = e.getKeyCode();
+            if (kod == KeyEvent.KEYCODE_BACK || kod == KeyEvent.KEYCODE_ESCAPE) {
+                if (e.getAction() == KeyEvent.ACTION_UP) {
+                    if (wsteczStrona) {
+                        // strona decyduje: cofa okno wewnatrz; gdy nie ma funkcji panelWstecz - zamykamy jak dawniej
+                        evaluateJavascript("(window.panelWstecz?(panelWstecz(),'ok'):'brak')", w -> { if (w == null || w.contains("brak")) zamknij(); });
+                    } else zamknij();
+                }
+                return true;
+            }
+            if (wsteczStrona && (kod == KeyEvent.KEYCODE_VOLUME_UP || kod == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+                if (e.getAction() == KeyEvent.ACTION_DOWN)
+                    evaluateJavascript("window.panelGlosnosc&&panelGlosnosc(" + (kod == KeyEvent.KEYCODE_VOLUME_UP ? 1 : -1) + ")", null);
                 return true;
             }
             return super.dispatchKeyEvent(e);

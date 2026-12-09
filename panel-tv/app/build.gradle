@@ -6,8 +6,8 @@ android {
         applicationId 'pl.superdarco.paneltv'
         minSdk 26
         targetSdk 30
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
     }
     signingConfigs { stala { storeFile file('panel.keystore'); storePassword 'paneltv'; keyAlias 'panel'; keyPassword 'paneltv' } }
     buildTypes { debug { signingConfig signingConfigs.stala } }
