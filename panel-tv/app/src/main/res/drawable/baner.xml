@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Panel TV v1.3 - baner na ekranie glownym Android TV (320x180) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
+    <path android:pathData="M0,0h320v180h-320z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="320" android:endY="180"
+                android:startColor="#FF1E88E5" android:endColor="#FF0D1B3E" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M-10,120 L90,92 L170,104 L330,58" android:strokeColor="#38FFFFFF" android:strokeWidth="8" android:fillColor="#00000000" />
+    <path android:pathData="M110,-10 L132,80 L120,190" android:strokeColor="#28FFFFFF" android:strokeWidth="6" android:fillColor="#00000000" />
+    <path android:pathData="M250,-10 L236,190" android:strokeColor="#20FFFFFF" android:strokeWidth="5" android:fillColor="#00000000" />
+    <path android:pathData="M40,150 C80,138 110,112 160,108" android:strokeColor="#FF00A44F" android:strokeWidth="9" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <path android:pathData="M160,108 C200,104 220,122 280,110" android:strokeColor="#FFE32212" android:strokeWidth="9" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <path android:fillColor="#55000000" android:pathData="M160,150 m-22,0 a22,7 0 1,0 44,0 a22,7 0 1,0 -44,0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M160,22 C139,22 122,39 122,60 C122,89 160,146 160,146 C160,146 198,89 198,60 C198,39 181,22 160,22 Z" />
+    <path android:fillColor="#FFFF7043" android:pathData="M160,31 C144,31 131,44 131,60 C131,81 160,132 160,132 C160,132 189,81 189,60 C189,44 176,31 160,31 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M160,43 L142,58 L147.5,58 L147.5,74 L155.5,74 L155.5,64 L164.5,64 L164.5,74 L172.5,74 L172.5,58 L178,58 Z" />
+</vector>

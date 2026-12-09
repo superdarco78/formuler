@@ -42,7 +42,8 @@ import java.nio.charset.StandardCharsets;
  */
 public class PanelService extends Service {
     static final int PORT = 7980;
-    static final String WERSJA = "1.2";
+    static final String HA = "http://192.168.50.222:8123";
+    static final String WERSJA = "1.3";
 
     private WindowManager wm;
     private Handler ui;
@@ -65,14 +66,35 @@ public class PanelService extends Service {
         Notification n = new Notification.Builder(this, "panel")
                 .setContentTitle("Panel TV")
                 .setContentText("Czeka na polecenia z Home Assistant")
-                .setSmallIcon(android.R.drawable.ic_menu_view)
+                .setSmallIcon(R.drawable.ikona_przod)
                 .build();
         startForeground(1, n);
         new Thread(this::serwer, "panel-http").start();
     }
 
     @Override
-    public int onStartCommand(Intent i, int f, int id) { return START_STICKY; }
+    public int onStartCommand(Intent i, int f, int id) {
+        // v1.3: uruchomienie z ekranu glownego = mapa rodziny (HA odswieza dane przez webhook, strona sama je wczytuje)
+        if (i != null && i.getBooleanExtra("mapa", false)) {
+            new Thread(() -> {
+                try {
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(HA + "/api/webhook/mapa_tv_odswiez").openConnection();
+                    c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(4000); c.setReadTimeout(6000);
+                    c.getOutputStream().write("{}".getBytes(StandardCharsets.UTF_8)); c.getResponseCode(); c.disconnect();
+                } catch (Exception ignored) { }
+            }).start();
+            ui.postDelayed(() -> {
+                try {
+                    JSONObject b = new JSONObject();
+                    b.put("url", HA + "/local/apk/mapa_tv.html?o=kuba&t=" + System.currentTimeMillis());
+                    b.put("width", 1920); b.put("height", 1080); b.put("x", 0); b.put("y", 0);
+                    b.put("gravity", "top_left"); b.put("reload", true); b.put("back", "strona");
+                    pokaz(b);
+                } catch (Exception ignored) { }
+            }, 1500);
+        }
+        return START_STICKY;
+    }
 
     // ---------------- HTTP ----------------
     private void serwer() {
